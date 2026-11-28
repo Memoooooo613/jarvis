@@ -12,24 +12,7 @@ jobs:
         with: {node-version: 20}
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
-      - name: Web dosyalarini yerlestir
-        run: mkdir -p www && cp index.html hands.js www/
-      - run: npm install
-      - name: MediaPipe kutuphane ve model (APK icine gomulur)
-        run: |
-          mkdir -p www/mp
-          cp node_modules/@mediapipe/tasks-vision/vision_bundle.mjs www/mp/
-          cp -r node_modules/@mediapipe/tasks-vision/wasm www/mp/
-          curl -fL --retry 3 -o www/mp/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
-          test "$(stat -c%s www/mp/hand_landmarker.task)" -gt 1000000
-          ls -la www/mp www/mp/wasm
-      - run: npx cap add android
-      - name: Izinler
-        run: |
-          M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#</manifest>#<uses-permission android:name="android.permission.CAMERA"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><uses-feature android:name="android.hardware.camera" android:required="false"/></manifest>#' $M
-      - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - run: bash build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: JARVIS-apk

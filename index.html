@@ -1,166 +1,122 @@
 <!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
+<html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>J.A.R.V.I.S.</title>
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#03070f;--fg:#bfefff;--cy:#22d3ee;--bl:#3b82f6;--pn:rgba(20,60,100,.28);--bd:rgba(34,211,238,.35)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#03070f;--fg:#bfefff}}
-:root[data-theme="dark"]{--bg:#03070f;--fg:#bfefff}
+:root{--bg:#02060d;--fg:#cdf3ff;--cy:#38d6ff;--pn:rgba(8,28,52,.6);--bd:rgba(56,214,255,.4)}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{background:radial-gradient(ellipse at 50% 30%,#0a1d3a 0%,var(--bg) 70%);color:var(--fg);font-family:"Segoe UI",Roboto,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-#boot{position:fixed;inset:0;background:var(--bg);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;letter-spacing:.2em;color:var(--cy);cursor:pointer;text-align:center;padding:20px}
-#boot small{opacity:.7;letter-spacing:.05em}
-header{display:flex;justify-content:space-between;padding:10px 14px;font-size:12px;gap:8px}
-.pn{background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;backdrop-filter:blur(6px);box-shadow:0 0 12px rgba(34,211,238,.15) inset}
-#stat{text-align:center;font-size:12px;letter-spacing:.25em;color:var(--cy);min-height:18px}
-canvas{width:100%;flex:1;min-height:0;display:block}
-#log{max-height:22vh;overflow-y:auto;margin:0 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
-.u{align-self:flex-end;color:#9cc}.j{color:var(--fg)}
-.u,.j{padding:5px 10px;border-radius:10px;background:var(--pn);border:1px solid var(--bd);max-width:88%}
-footer{display:flex;gap:8px;padding:10px 12px;align-items:center}
-input{flex:1;background:var(--pn);border:1px solid var(--bd);border-radius:22px;padding:11px 14px;color:var(--fg);font-size:16px;outline:none;min-width:0}
-button{background:var(--pn);border:1px solid var(--cy);color:var(--cy);border-radius:50%;width:48px;height:48px;font-size:20px;cursor:pointer;flex:none}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font-family:"Segoe UI",Roboto,system-ui,sans-serif}
+#cv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.42;display:none}
+canvas#c,canvas#hc{position:fixed;inset:0;width:100%;height:100%}
+canvas#hc{pointer-events:none;z-index:7}
+#stat{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:0;right:0;text-align:center;font-size:12px;letter-spacing:.3em;color:var(--cy);z-index:3}
+.panel{position:fixed;z-index:4;background:var(--pn);border:1px solid var(--bd);border-radius:12px;backdrop-filter:blur(6px);box-shadow:0 0 16px rgba(56,214,255,.18) inset;transition:opacity .25s}
+.ph{padding:5px 10px;font-size:11px;letter-spacing:.2em;color:var(--cy);border-bottom:1px solid var(--bd);touch-action:none;cursor:grab}
+.pb{padding:8px 10px;font-size:13px}
+.hov{outline:2px solid var(--cy)}.grab{outline:2px solid #fff;box-shadow:0 0 24px var(--cy)}
+.hide .panel{opacity:0;pointer-events:none}
+#pS{top:calc(env(safe-area-inset-top,0px) + 30px);left:10px;width:158px}
+#pS .row{display:flex;gap:6px;margin-top:6px}
+.btn{flex:1;background:rgba(56,214,255,.12);border:1px solid var(--bd);color:var(--fg);border-radius:8px;padding:7px 0;font-size:12px;text-align:center}
+#pC{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}
+#log{overflow-y:auto;max-height:22vh;display:flex;flex-direction:column;gap:5px;padding:8px 10px;font-size:14px}
+.u{align-self:flex-end;color:#9fd}.j{color:var(--fg)}.e{color:#ffb3b3}
+.u,.j,.e{padding:4px 9px;border-radius:9px;background:rgba(0,0,0,.25);max-width:92%}
+footer{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);display:flex;gap:8px;padding:10px 12px;z-index:5;align-items:center}
+input,textarea{background:var(--pn);border:1px solid var(--bd);border-radius:20px;padding:10px 14px;color:var(--fg);font-size:16px;outline:none;min-width:0;width:100%}
+footer input{flex:1;width:auto}
+button.rb{background:var(--pn);border:1px solid var(--cy);color:var(--cy);border-radius:50%;width:46px;height:46px;font-size:19px;flex:none}
 button.on{background:var(--cy);color:#012;box-shadow:0 0 18px var(--cy)}
-.sm{border-radius:22px;width:auto;padding:0 12px;font-size:12px;height:40px}
-#gst{margin:0 12px;text-align:center;font-size:12px}#cur{position:fixed;width:18px;height:18px;margin:-9px;border-radius:50%;border:2px solid var(--cy);box-shadow:0 0 12px var(--cy);pointer-events:none;display:none;z-index:5}
-#help{position:fixed;left:12px;right:12px;bottom:80px;z-index:6;font-size:13px;line-height:1.5;background:rgba(3,12,28,.94)}#help ul{margin:6px 0;padding-left:0;list-style:none}
-</style>
-</head>
-<body>
+#gst{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 62px);text-align:center;font-size:11px;color:var(--cy);z-index:3;opacity:.85}
+#help,#set{left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 48px);z-index:9;display:none;font-size:13px;line-height:1.5;background:rgba(3,12,28,.95)}
+#set label{display:block;margin:8px 0 3px;font-size:12px;color:var(--cy)}
+#set .row{display:flex;gap:8px;margin-top:10px}
+#sres{margin-top:8px;font-size:12px;min-height:16px}
+#boot{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;letter-spacing:.2em;color:var(--cy);text-align:center;padding:20px}
+</style></head><body>
 <div id="boot"><div>J.A.R.V.I.S.</div><small>Başlatmak için dokunun</small></div>
-<header>
-<div class="pn" id="clk">--:--</div>
-<div class="pn" id="sys">Sistem…</div>
-<div class="pn" id="bat">Pil —</div>
-</header>
+<video id="cv" playsinline muted></video>
+<canvas id="c"></canvas><canvas id="hc"></canvas>
 <div id="stat">HAZIR</div>
-<div id="help" class="pn" style="display:none"><b>EL HAREKETLERİ</b><ul>
-<li>➡️ Sağa kaydır: sonraki menü</li>
-<li>⬅️ Sola kaydır: önceki menü</li>
-<li>⬆️⬇️ Yukarı/aşağı kaydır: algılanır, henüz işlevi yok</li>
-<li>✋ Açık el: menüyü aç</li>
-<li>✊ Yumruk: menüyü kapat</li>
-<li>☝️ İşaret parmağı: ekranda imleç gösterir</li>
-<li>🤏 Başparmak + işaret birleştir: seçim (menü açıkken)</li>
-<li>🙈 Eli kameradan çek: kontrol duraklar</li></ul>
-<small>Önce ✋ düğmesiyle kamerayı açın. Hareketi yaklaşık yarım saniye sabit tutun.</small></div>
-<div id="gst" class="pn">El takibi kapalı</div>
-<canvas id="c"></canvas>
-<div id="cur"></div>
-<div id="log"></div>
-<footer>
-<button id="mic" aria-label="Mikrofon">🎙</button>
-<button id="cam" aria-label="El takibi">✋</button>
-<input id="txt" placeholder="Komut yazın, efendim…" autocomplete="off">
-<button class="sm" id="mem">Hafıza</button>
-<button class="sm" id="hlp" aria-label="Hareket rehberi">?</button>
-</footer>
+<div id="pS" class="panel"><div class="ph">SİSTEM</div><div class="pb"><div id="clk">--:--</div><div id="bat">Pil —</div>
+<div class="row"><div class="btn" data-q="saat">Saat</div><div class="btn" data-q="pil">Pil</div><div class="btn" data-q="ne hatırlıyorsun">Hafıza</div></div></div></div>
+<div id="pC" class="panel"><div class="ph">SOHBET</div><div id="log"></div></div>
+<div id="gst">El takibi kapalı</div>
+<div id="help" class="panel"><div class="ph">EL HAREKETLERİ — NE YAPAR?</div><div class="pb">
+☝️ <b>İşaret parmağı</b>: parmak ucu ekranda imleç olur<br>
+🤏 <b>Başparmak + işaret birleştir (çimdik)</b>: imlecin altındaki düğmeye tıklar; panelin başlığındaysa panel tutulur, çimdiği bırakmadan sürüklersiniz<br>
+✋ <b>Açık el</b> (yarım saniye sabit): panelleri gösterir<br>
+✊ <b>Yumruk</b> (yarım saniye sabit): panelleri gizler<br>
+✌️ <b>İki parmak (işaret + orta)</b>: mikrofonu açar, dinlemeye başlar<br>
+🙈 <b>Elinizi kameradan çekin</b>: kontrol durur<br>
+<small>Önce alttaki ✋ düğmesiyle kamerayı açın. Alt kısımda o an algılanan hareket ve işlevi yazar. Bu pencereyi kapatmak için üstüne dokunun; tekrar açmak için ? düğmesi.</small></div></div>
+<div id="set" class="panel"><div class="ph">AYARLAR — YAPAY ZEKÂ</div><div class="pb">
+<label>Gemini API anahtarı (yalnızca bu cihazda saklanır)</label><input id="k" type="password" autocomplete="off" placeholder="AIza…">
+<label>Model</label><input id="m" placeholder="gemini-2.5-flash">
+<label><input id="s" type="checkbox" style="width:auto"> Web araştırması (Google Search) dene</label>
+<div class="row"><div class="btn" id="sv">Kaydet</div><div class="btn" id="ts">Sına</div><div class="btn" id="cl">Sohbeti sil</div><div class="btn" id="x">Kapat</div></div>
+<div id="sres"></div></div></div>
+<footer><button class="rb" id="mic" aria-label="Mikrofon">🎙</button><button class="rb" id="cam" aria-label="El takibi">✋</button>
+<input id="txt" placeholder="Komut yazın, efendim…" autocomplete="off"><button class="rb" id="gear" aria-label="Ayarlar">⚙</button><button class="rb" id="hlp" aria-label="Rehber">?</button></footer>
+<script src="core.js"></script><script src="ai.js"></script><script src="voice.js"></script>
 <script>
 (function(){
-var USER="MEHMETT1065",state="idle",amp=0,t=0;
-var $=function(i){return document.getElementById(i)};
-var cv=$("c"),cx=cv.getContext("2d");
-function rs(){var d=Math.min(devicePixelRatio||1,2);cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d}
-addEventListener("resize",rs);
-
-/* hafıza (tarayıcı depolaması; boşsa sorun çıkarmaz) */
-var M={};
+var $=function(i){return document.getElementById(i)},M={},listening=false,busy=false;
 try{M=JSON.parse(localStorage.getItem("jarvis_mem")||"{}")}catch(e){M={}}
 function save(){try{localStorage.setItem("jarvis_mem",JSON.stringify(M))}catch(e){}}
-
-/* ses efekti */
-var ac;
-function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type="sine";g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-
-/* konuşma */
-var voice=null;
-function pick(){var v=speechSynthesis.getVoices().filter(function(x){return /^tr/i.test(x.lang)});voice=v.filter(function(x){return /male|erkek|tolga/i.test(x.name)})[0]||v[0]||null}
-if("speechSynthesis" in window){pick();speechSynthesis.onvoiceschanged=pick}
-function say(s,cb){
-add("j",s);
-if(!("speechSynthesis" in window)){if(cb)cb();return}
-speechSynthesis.cancel();
-var u=new SpeechSynthesisUtterance(s);u.lang="tr-TR";if(voice)u.voice=voice;u.pitch=.7;u.rate=1;
-u.onstart=function(){setS("speaking")};
-u.onend=u.onerror=function(){setS("idle");if(cb)cb()};
-speechSynthesis.speak(u)}
+var ac;function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function add(c,s){var d=document.createElement("div");d.className=c;d.textContent=s;$("log").appendChild(d);$("log").scrollTop=1e9}
-function setS(s){state=s;$("stat").textContent={idle:"HAZIR",listening:"DİNLİYORUM…",speaking:"KONUŞUYOR",think:"İŞLENİYOR"}[s]}
-
-/* komutlar */
-function hello(){var h=new Date().getHours();return h<6?"İyi geceler":h<12?"Günaydın":h<18?"İyi günler":"İyi akşamlar"}
+function setS(s){Core.state(s);$("stat").textContent={idle:"HAZIR",listen:"DİNLİYORUM…",think:"DÜŞÜNÜYOR…",speak:"KONUŞUYOR"}[s]}
+var voice=null;function pick(){var v=speechSynthesis.getVoices().filter(function(x){return/^tr/i.test(x.lang)});voice=v[0]||null}
+if("speechSynthesis" in window){pick();speechSynthesis.onvoiceschanged=pick}
+function say(s,cls){add(cls||"j",s);
+if(!("speechSynthesis" in window)){setS("idle");return}
+speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(s);u.lang="tr-TR";if(voice)u.voice=voice;u.pitch=.75;
+u.onstart=function(){setS("speak")};u.onend=u.onerror=function(){setS("idle")};speechSynthesis.speak(u)}
 function bat(cb){if(!navigator.getBattery)return cb(null);navigator.getBattery().then(function(b){cb(Math.round(b.level*100)+(b.charging?" (şarjda)":""))},function(){cb(null)})}
 function sto(cb){if(!(navigator.storage&&navigator.storage.estimate))return cb(null);navigator.storage.estimate().then(function(e){cb(Math.round(e.usage/1048576)+" MB / "+Math.round(e.quota/1073741824)+" GB")},function(){cb(null)})}
-function handle(q){
-add("u",q);var l=q.toLowerCase("tr"),m;
-if(/merhaba|selam/.test(l))return say(hello()+" efendim. Size nasıl yardımcı olabilirim?");
-if(/nasılsın/.test(l))return say("Teşekkür ederim efendim. Tüm sistemlerim normal çalışıyor.");
-if(/saat/.test(l))return say("Saat "+new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})+" efendim.");
-if(/tarih|bugün|gün ne/.test(l))return say("Bugün "+new Date().toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" efendim.");
-if(/pil|şarj/.test(l))return bat(function(p){say(p?"Pil seviyesi yüzde "+p+" efendim.":"Bu tarayıcı pil bilgisine izin vermiyor efendim.")});
-if(/depolama|hafıza durumu/.test(l))return sto(function(p){say(p?"Uygulama depolaması: "+p+" efendim.":"Depolama bilgisi alınamadı efendim.")});
-if(/hafızayı sil|her şeyi unut/.test(l)){M={};save();return say("Tüm kayıtlı bilgiler silindi efendim.")}
-if(m=l.match(/(?:hatırla|not al)[:,]?\s*(.+)/)||l.match(/(.+?)\s+(?:diye )?hatırla$/)){M.notlar=(M.notlar||[]);M.notlar.push(m[1]);save();return say("Kaydettim efendim: "+m[1])}
-if(/ne hatırlıyorsun|hafızanda ne var|hafıza/.test(l)){var n=M.notlar||[];return say(n.length?"Kayıtlarım: "+n.join("; ")+".":"Henüz kayıtlı bir bilgi yok efendim.")}
-var mt=l.replace(/x|çarpı/g,"*").replace(/artı/g,"+").replace(/eksi/g,"-").replace(/bölü/g,"/").replace(/,/g,".");
-if(/^[\d\s+\-*\/().]+$/.test(mt)&&/\d/.test(mt)&&/[+\-*\/]/.test(mt)){try{var r=Function('"use strict";return ('+mt+')')();if(isFinite(r))return say("Sonuç "+Math.round(r*1e6)/1e6+" efendim.")}catch(e){}}
-if(/ayarlar|wi-?fi|bluetooth|alarm/.test(l))return say("Bu işlem için Android ayarlarını açmam gerekir; web sürümünde bu mümkün değil. Yerel uygulama aşamasında eklenecek efendim.");
-say("Bu komutu henüz anlayamıyorum efendim. Yapay zekâ bağlantısı sonraki aşamada eklenecek.")}
-
-/* mikrofon */
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false;
+function local(q){var l=q.toLowerCase("tr"),m;
+if(/\bsaat\b|saat kaç/.test(l)){say("Saat "+new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})+" efendim.");return true}
+if(/bugün.*(tarih|gün)|tarih ne|hangi gün/.test(l)){say("Bugün "+new Date().toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" efendim.");return true}
+if(/\bpil\b|şarj/.test(l)){bat(function(p){say(p?"Pil seviyesi yüzde "+p+" efendim.":"Pil bilgisine erişemiyorum efendim.")});return true}
+if(/depolama/.test(l)){sto(function(p){say(p?"Uygulama depolaması: "+p+" efendim.":"Depolama bilgisi alınamadı efendim.")});return true}
+if(/hafızayı sil|her şeyi unut/.test(l)){M={};save();AI.clear();say("Kayıtlı bilgiler ve sohbet geçmişi silindi efendim.");return true}
+if(/ne hatırlıyorsun|hafızanda ne var/.test(l)){var n=M.notlar||[];say(n.length?"Kayıtlarım: "+n.join("; ")+".":"Henüz kayıtlı bir bilgi yok efendim.");return true}
+if(m=l.match(/(?:hatırla|not al)[:,]?\s*(.+)/)||l.match(/(.+?)\s+(?:diye )?hatırla$/)){(M.notlar=M.notlar||[]).push(m[1]);save();say("Kaydettim efendim: "+m[1]);return true}
+if(/ayarlar|api anahtar/.test(l)){$("set").style.display="block";say("Ayarlar açıldı efendim.");return true}
+var e=l.replace(/x|çarpı/g,"*").replace(/artı/g,"+").replace(/eksi/g,"-").replace(/bölü/g,"/").replace(/,/g,".");
+if(/^[\d\s+\-*\/().]+$/.test(e)&&/\d/.test(e)&&/[+\-*\/]/.test(e)){try{var r=Function('"use strict";return ('+e+')')();if(isFinite(r)){say("Sonuç "+Math.round(r*1e6)/1e6+" efendim.");return true}}catch(x){}}
+return false}
+function handle(q){q=(q||"").trim();if(!q)return;add("u",q);if(local(q))return;
+if(busy)return;busy=true;setS("think");
+AI.ask(q).then(function(a){say(a)},function(e){setS("idle");beep(220,.25);say("Bir sorun var efendim. "+e.message,"e")}).then(function(){busy=false})}
 function mic(){
-if(!SR)return say("Bu tarayıcı ses tanımayı desteklemiyor efendim. Yazılı komut kullanabilirsiniz.");
-if(listening){rec&&rec.stop();return}
+if(listening){Voice.stop();return}
 if("speechSynthesis" in window)speechSynthesis.cancel();
-rec=new SR();rec.lang="tr-TR";rec.interimResults=false;
-rec.onstart=function(){listening=true;$("mic").classList.add("on");setS("listening");beep(880,.08)};
-rec.onresult=function(e){var s=e.results[0][0].transcript;beep(1320,.08);handle(s)};
-rec.onerror=function(e){setS("idle");add("j","Mikrofon hatası: "+e.error+(e.error==="not-allowed"?" (izin verilmedi veya bu sayfada kapalı)":""))};
-rec.onend=function(){listening=false;$("mic").classList.remove("on");if(state==="listening")setS("idle")};
-try{rec.start()}catch(e){}}
-window.JV={say:say,add:add,handle:handle,low:false};$("hlp").onclick=function(){var h=$("help");h.style.display=h.style.display==="none"?"block":"none"};$("mic").onclick=mic;
+listening=true;$("mic").classList.add("on");setS("listen");beep(880,.08);
+Voice.listen().then(function(t){listening=false;$("mic").classList.remove("on");if(t){beep(1320,.08);handle(t)}else setS("idle")},
+function(e){listening=false;$("mic").classList.remove("on");setS("idle");say("Mikrofon: "+e.message,"e")})}
+window.JV={say:say,add:add,handle:handle,mic:mic,low:false,notes:function(){return M.notlar||[]}};
+$("mic").onclick=mic;
 $("txt").onkeydown=function(e){if(e.key==="Enter"&&this.value.trim()){var v=this.value;this.value="";handle(v)}};
-$("mem").onclick=function(){handle("ne hatırlıyorsun")};
-
-/* çekirdek animasyonu (2D; 3D aşama 9'da gelecek) */
-function draw(){
-t+=.016;var w=cv.width,h=cv.height,x=w/2,y=h/2,R=Math.min(w,h)*.3;
-var target=state==="speaking"?.5+.5*Math.abs(Math.sin(t*9)*Math.sin(t*3.3)):state==="listening"?.35+.2*Math.sin(t*5):.08;
-amp+=(target-amp)*.12;
-cx.clearRect(0,0,w,h);
-var g=cx.createRadialGradient(x,y,0,x,y,R*(1+amp));
-g.addColorStop(0,"rgba(190,250,255,.95)");g.addColorStop(.35,"rgba(34,211,238,.55)");g.addColorStop(1,"rgba(34,211,238,0)");
-cx.fillStyle=g;cx.beginPath();cx.arc(x,y,R*(.9+amp*.3),0,7);cx.fill();
-for(var i=0;i<(window.JV&&window.JV.low?2:4);i++){
-cx.save();cx.translate(x,y);cx.rotate(t*(i%2?-1:1)*(.4+i*.25));
-cx.strokeStyle=i%2?"rgba(59,130,246,.8)":"rgba(34,211,238,.8)";cx.lineWidth=2*(w/400);
-cx.setLineDash([R*.25*(i+1),R*.12]);
-cx.beginPath();cx.arc(0,0,R*(1.15+i*.2),0,7);cx.stroke();cx.restore()}
-cx.setLineDash([]);cx.strokeStyle="rgba(34,211,238,.7)";cx.lineWidth=2;cx.beginPath();
-var n=64,ww=R*2.4;
-for(var k=0;k<=n;k++){var px=x-ww/2+ww*k/n,e=Math.sin(Math.PI*k/n);var py=y+R*1.95+Math.sin(k*.6+t*8)*amp*R*.35*e;k?cx.lineTo(px,py):cx.moveTo(px,py)}
-cx.stroke();
-requestAnimationFrame(draw)}
-
-/* durum göstergeleri */
-function tick(){$("clk").textContent=new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
-bat(function(p){$("bat").textContent=p?"Pil %"+p:"Pil —"});
-$("sys").textContent=(navigator.hardwareConcurrency||"?")+" çekirdek"}
-setInterval(tick,30000);
-
-/* açılış */
-$("boot").onclick=function(){
-$("boot").style.display="none";rs();tick();draw();beep(440,.15);setTimeout(function(){beep(660,.2)},160);
+document.querySelectorAll("[data-q]").forEach(function(b){b.onclick=function(){handle(b.getAttribute("data-q"))}});
+$("hlp").onclick=function(){var h=$("help");h.style.display=h.style.display==="block"?"none":"block"};$("help").onclick=function(){this.style.display="none"};
+function fill(){var c=AI.get();$("k").value=c.key;$("m").value=c.model;$("s").checked=!!c.search}
+$("gear").onclick=function(){fill();$("set").style.display="block"};
+$("x").onclick=function(){$("set").style.display="none"};
+$("sv").onclick=function(){var c=AI.get();c.key=$("k").value.trim();c.model=$("m").value.trim()||"gemini-2.5-flash";c.search=$("s").checked;AI.set(c);$("sres").textContent="Kaydedildi."};
+$("ts").onclick=function(){$("sv").click();$("sres").textContent="Sınanıyor…";AI.test().then(function(r){$("sres").textContent=r},function(e){$("sres").textContent="Hata: "+e.message})};
+$("cl").onclick=function(){AI.clear();$("sres").textContent="Sohbet geçmişi silindi."};
+document.querySelectorAll(".ph").forEach(function(h){var p=h.parentNode,ox,oy,on=false;
+h.addEventListener("pointerdown",function(e){var r=p.getBoundingClientRect();p.style.left=r.left+"px";p.style.top=r.top+"px";p.style.width=r.width+"px";p.style.right=p.style.bottom="auto";ox=e.clientX-r.left;oy=e.clientY-r.top;on=true;h.setPointerCapture(e.pointerId)});
+h.addEventListener("pointermove",function(e){if(on){p.style.left=e.clientX-ox+"px";p.style.top=e.clientY-oy+"px"}});
+h.addEventListener("pointerup",function(){on=false})});
+function tick(){$("clk").textContent=new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});bat(function(p){$("bat").textContent=p?"Pil %"+p:"Pil —"})}
+setInterval(tick,30000);tick();
+$("boot").onclick=function(){$("boot").style.display="none";$("help").style.display="block";beep(440,.15);setTimeout(function(){beep(660,.2)},160);
 add("j","JARVIS sistemi başlatılıyor…");
-setTimeout(function(){say("Hoş geldiniz efendim. Tüm sistemler hazır.")},700)};
-rs();
+setTimeout(function(){say("Hoş geldiniz efendim. Tüm sistemler hazır."+(AI.get().key?"":" Yapay zekâ için ayarlardan anahtar girmeniz gerekiyor."))},600)};
 })();
 </script>
 <script type="module" src="hands.js"></script>
-</body>
-</html>
+</body></html>
